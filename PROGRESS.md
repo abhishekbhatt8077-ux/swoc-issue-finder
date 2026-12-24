@@ -13,3 +13,6 @@ Connected repository metadata and paginated issue endpoints. Requests omit crede
 
 ## 4. Search states
 Added accessible status messages for loading, invalid URLs, empty results, network errors and rate limits, including reset time when available. Nine fixture tests passed and invalid input feedback was checked in the browser.
+
+## 5. Filters and mobile layout
+Added combined label and repository-language filters, issue context and responsive styling. Twelve fixture tests passed. Browser checks covered combined filters, clearing filters and a 390-pixel mobile viewport.

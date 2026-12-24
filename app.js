@@ -1,11 +1,41 @@
 import { samples } from './samples.js';
 import { parseSkills, rankIssues } from './ranking.js';
+import { filterOptions, filterIssues } from './filters.js';
 import { parseRepoUrls, fetchRepoIssues } from './github.js';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
 const form = document.querySelector('#finder');
 const submit = form.querySelector('button');
+const filters = document.querySelector('#filters');
+const labelFilter = document.querySelector('#label-filter');
+const languageFilter = document.querySelector('#language-filter');
+let rankedItems = [];
+
+function setItems(items) {
+  rankedItems = items;
+  const options = filterOptions(items);
+  for (const [select, values, defaultText] of [
+    [labelFilter, options.labels, 'All labels'],
+    [languageFilter, options.languages, 'All languages']
+  ]) {
+    select.replaceChildren(new Option(defaultText, ''), ...values.map(value => new Option(value, value)));
+  }
+  filters.hidden = !items.length;
+  showFiltered();
+}
+
+function showFiltered() {
+  const visible = filterIssues(rankedItems, labelFilter.value, languageFilter.value);
+  render(visible);
+  if (rankedItems.length) {
+    status.textContent = visible.length + ' of ' + rankedItems.length + ' issues shown.';
+    if (!visible.length) status.textContent += ' Change the filters to see more results.';
+  }
+}
+
+labelFilter.addEventListener('change', showFiltered);
+languageFilter.addEventListener('change', showFiltered);
 function render(items) {
   results.replaceChildren();
   for (const item of items) {
@@ -17,6 +47,12 @@ function render(items) {
     link.textContent = item.title;
     heading.append(link);
     card.append(heading);
+    if (item.repository || item.language) {
+      const context = document.createElement('p');
+      context.className = 'context';
+      context.textContent = [item.repository, item.language || 'Unknown language'].filter(Boolean).join(' · ');
+      card.append(context);
+    }
     for (const label of item.labels ?? []) {
       const tag = document.createElement('span');
       tag.className = 'tag';
@@ -31,7 +67,8 @@ function render(items) {
     results.append(card);
   }
 }
-render(rankIssues(samples, []));
+setItems(rankIssues(samples, []));
+status.textContent = "";
 form.addEventListener('submit', async event => {
   event.preventDefault();
   let repos;
@@ -39,20 +76,20 @@ form.addEventListener('submit', async event => {
     repos = parseRepoUrls(document.querySelector('#repos').value);
   } catch (error) {
     resultsTitle.textContent = 'Results';
-    results.replaceChildren();
+    setItems([]);
     status.textContent = error.message;
     document.querySelector('#repos').focus();
     return;
   }
   const skills = parseSkills(document.querySelector('#skills').value);
   resultsTitle.textContent = 'Results';
-  results.replaceChildren();
+  setItems([]);
   status.textContent = 'Searching GitHub for open issues…';
   submit.disabled = true;
   try {
     const issues = (await Promise.all(repos.map(repo => fetchRepoIssues(repo)))).flat();
     const ranked = rankIssues(issues, skills);
-    render(ranked);
+    setItems(ranked);
     status.textContent = ranked.length
       ? ranked.length + ' matching issues found.'
       : 'No open, unassigned issues found in the searched pages. Try another repository.';

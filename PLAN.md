@@ -4,5 +4,5 @@
 - [x] 2. Ranking logic with tests
 - [x] 3. Live GitHub data
 - [x] 4. Loading, empty, invalid URL and rate limit states
-- [ ] 5. Filters by label and language, mobile layout
+- [x] 5. Filters by label and language, mobile layout
 - [ ] 6. README with setup, usage and screenshots section
