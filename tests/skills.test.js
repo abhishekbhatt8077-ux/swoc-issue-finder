@@ -25,3 +25,10 @@ test('normalizes aliases without conflating distinct languages', async () => {
   const ranked = rankIssues(issues, ['java','c']);
   assert.deepEqual(ranked.filter(x => x.skillMatchCount).map(x => x.title).sort(), ['C','Java']);
 });
+
+test('adds custom skills without duplicating aliases or empty entries', async () => {
+  const { addSkills, POPULAR_SKILLS } = await import('../skills.js');
+  assert.deepEqual(POPULAR_SKILLS, ['Python','JavaScript','Java','C++','HTML','CSS','React','Node.js','Go','Documentation']);
+  assert.equal(addSkills('Python, js', 'JavaScript, Markdown, , py'), 'Python, js, Markdown');
+  assert.equal(addSkills('', '  Design  '), 'Design');
+});

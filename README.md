@@ -2,7 +2,7 @@
 
 [Live demo](https://abhishekbhatt8077-ux.github.io/swoc-issue-finder-demo/)
 
-A browser-based finder for open, unassigned GitHub issues. Enter public repositories and your skills to see a ranked list with issue links, labels, last activity and recommendation reasons. It helps beginners and new contributors choose a first contribution across several projects.
+A browser-based finder for open, unassigned GitHub issues. Enter public repositories and your skills to see a ranked list with issue links, labels, last activity and beginner labels. It helps beginners and new contributors choose a first contribution across several projects.
 
 ## Setup
 
@@ -19,15 +19,15 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 ## Usage
 
 1. Start with the skill chips or type custom skills. Selected skills appear in the headline and can be removed there. Optionally expand **Repository URLs (optional)** and enter one GitHub repository or issues URL per line.
-2. Select skill chips or enter comma-separated custom skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
-3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
+2. Select popular skill chips or use **Add another skill** to enter custom skills, such as `Markdown`. The browser remembers both fields when local storage is available.
+3. Select **Find issues**. The heading shows the number of visible issues and your selected skills. The summary shows how many issues match your skills. Failed repositories are listed with their reasons while successful results remain visible.
 4. Open **More filters** to filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
 5. Open an issue title to view it in a new tab. Save issues locally and open **Saved issues** to revisit them. Searches are encoded in the page URL for sharing. The divided issue list groups results by reply count and shows relative activity and a six-month inactivity warning.
 6. Use **Dark mode** to override the system theme, or return to the system setting.
 
 Select **Try an example** to search Python and JavaScript with no repository URLs. If discovery is rate limited and returns no live issues, the app shows **Saved example results** with the snapshot capture date. The snapshot is a historical example, so check GitHub for the current issue status.
 
-Use **Copy search link** to share the current skills and optional repository URLs. If clipboard access is unavailable, the app displays a selectable link. After a search, focus moves to the Results heading.
+Use **Copy search link** to share the current skills and optional repository URLs. If clipboard access is unavailable, the app displays a selectable link. After a search, focus moves to the results heading.
 
 Without repository URLs, discovery searches for open, unassigned `good first issue` issues in non-archived repositories. Programming languages use GitHub language qualifiers and other skills use keywords. To limit requests, discovery searches at most four skills and fetches one page per skill. GitHub may rate-limit unauthenticated searches.
 
