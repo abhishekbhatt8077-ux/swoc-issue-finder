@@ -51,3 +51,7 @@ export function rankIssues(issues, skills, now = Date.now()) {
       (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0) ||
       (a.html_url ?? '').localeCompare(b.html_url ?? ''));
 }
+
+export function summarizeMatches(items) {
+  return { total: items.length, matched: items.filter(issue => issue.skillMatchCount > 0).length };
+}

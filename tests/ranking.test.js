@@ -35,3 +35,8 @@ test('title and label matches outweigh a repository-language match', () => {
   assert.deepEqual(ranked.map(issue => issue.skillScore), [3, 3, 1]);
   assert.equal(ranked[2].html_url, weighted[0].html_url);
 });
+test('counts actual skill matches separately from all eligible issues', async () => {
+  const { summarizeMatches } = await import('../ranking.js');
+  assert.deepEqual(summarizeMatches(rankIssues(issues, ['css'], now)), { total: 2, matched: 1 });
+  assert.deepEqual(summarizeMatches(rankIssues(issues, ['rust'], now)), { total: 2, matched: 0 });
+});

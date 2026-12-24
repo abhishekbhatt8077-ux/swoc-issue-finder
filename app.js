@@ -1,5 +1,5 @@
 import { samples } from './samples.js';
-import { parseSkills, rankIssues } from './ranking.js';
+import { parseSkills, rankIssues, summarizeMatches } from './ranking.js';
 import { filterOptions, filterIssues } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
@@ -41,7 +41,8 @@ function showFiltered() {
   const visible = filterIssues(rankedItems, labelFilter.value, languageFilter.value);
   render(visible);
   if (rankedItems.length) {
-    status.textContent = visible.length + ' of ' + rankedItems.length + ' issues shown.';
+    const { total, matched } = summarizeMatches(rankedItems);
+    status.textContent = matched + ' of ' + total + ' issues match your skills. ' + visible.length + ' shown.';
     if (!visible.length) status.textContent += ' Change the filters to see more results.';
   }
 }
@@ -104,10 +105,10 @@ form.addEventListener('submit', async event => {
     const ranked = rankIssues(issues, skills);
     setItems(ranked);
     showFailures(failures);
-    status.textContent = ranked.length
-      ? ranked.length + ' matching issues found.'
-      : failures.length === repos.length ? 'No repositories could be loaded.'
-      : 'No open, unassigned issues found in the searched pages.';
+    if (!ranked.length) {
+      status.textContent = failures.length === repos.length ? 'No repositories could be loaded.'
+        : 'No open, unassigned issues found in the searched pages.';
+    }
     if (failures.length && failures.length < repos.length) status.textContent += ' Some repositories could not be loaded.';
   } catch (error) {
     status.textContent = error.message || 'Something went wrong. Please try again.';
