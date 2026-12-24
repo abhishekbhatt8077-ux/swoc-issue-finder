@@ -15,7 +15,8 @@ export function isBeginnerLabel(label) {
 // Match whole skill names so short names such as R do not match every word.
 function containsSkill(text, skill) {
   const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp('(?<![\\p{L}\\p{N}_])' + escaped + '(?![\\p{L}\\p{N}_])', 'u').test(text);
+  const end = skill === 'c' ? '(?![\\p{L}\\p{N}_+#])' : '(?![\\p{L}\\p{N}_])';
+  return new RegExp('(?<![\\p{L}\\p{N}_])' + escaped + end, 'u').test(text);
 }
 
 // The input uses GitHub issue fields plus an optional repository language.
@@ -31,8 +32,9 @@ export function rankIssues(issues, skills, now = Date.now()) {
       const body = (issue.body ?? '').toLowerCase();
       const language = (issue.language ?? '').toLowerCase();
       const matches = normalized.map(skill => {
-        const weight = containsSkill(title, skill) || labels.some(label => containsSkill(label, skill)) ? 3
-          : containsSkill(body, skill) ? 2 : containsSkill(language, skill) ? 1 : 0;
+        const textAllowed = skill !== 'go';
+        const weight = (textAllowed && containsSkill(title, skill)) || labels.some(label => containsSkill(label, skill)) ? 3
+          : textAllowed && containsSkill(body, skill) ? 2 : containsSkill(language, skill) ? 1 : 0;
         return { skill, weight };
       }).filter(match => match.weight);
       const beginner = labels.some(isBeginnerLabel);
