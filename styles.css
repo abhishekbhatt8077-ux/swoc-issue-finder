@@ -38,3 +38,5 @@ select{font:inherit;color:inherit;background:white;border:1px solid #9aada4;bord
 .form-actions{display:flex;gap:10px;flex-wrap:wrap}
 button.secondary{background:white;color:#17634f;border:1px solid #9aada4}
 button.secondary:hover{background:#e4eee8}
+.filters .checkbox{display:flex;align-items:center;gap:8px;flex-basis:100%;font-weight:500;min-width:0}
+.checkbox input{width:18px;height:18px;margin:0;accent-color:#17634f;flex:none}

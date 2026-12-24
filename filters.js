@@ -13,13 +13,14 @@ export function filterOptions(issues) {
   };
 }
 
-export function filterIssues(issues, label = '', language = '') {
+export function filterIssues(issues, label = '', language = '', onlySkills = false) {
   return issues.filter(issue =>
+    (!onlySkills || issue.skillMatchCount > 0) &&
     (!label || labelNames(issue).some(name => name.toLowerCase() === label.toLowerCase())) &&
     (!language || (issue.language || 'Unknown').toLowerCase() === language.toLowerCase()));
 }
 
-export function resultView(issues, label = '', language = '') {
-  const items = filterIssues(issues, label, language);
+export function resultView(issues, label = '', language = '', onlySkills = false) {
+  const items = filterIssues(issues, label, language, onlySkills);
   return { items, ...summarizeMatches(items) };
 }

@@ -26,3 +26,14 @@ test('match counts and totals reflect the filtered results', async () => {
   assert.deepEqual(resultView(ranked, 'missing').items, []);
   assert.equal(resultView(ranked, 'missing').total, 0);
 });
+test('skills-only filter excludes unmatched issues and combines with other filters', async () => {
+  const { resultView } = await import('../filters.js');
+  const { rankIssues } = await import('../ranking.js');
+  const ranked = rankIssues(issues, ['css']);
+  const view = resultView(ranked, '', '', true);
+  assert.equal(view.total, 1);
+  assert.equal(view.matched, 1);
+  assert.equal(view.items[0].title, 'Update CSS examples');
+  assert.equal(resultView(ranked, 'help wanted', '', true).total, 0);
+  assert.equal(resultView(ranked, 'help wanted', '', false).total, 1);
+});

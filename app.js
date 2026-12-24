@@ -39,6 +39,7 @@ exampleButton.addEventListener('click', () => {
 const filters = document.querySelector('#filters');
 const labelFilter = document.querySelector('#label-filter');
 const languageFilter = document.querySelector('#language-filter');
+const skillsFilter = document.querySelector('#skills-filter');
 let rankedItems = [];
 let visibleLimit = PAGE_SIZE;
 const showMore = document.querySelector('#show-more');
@@ -62,7 +63,7 @@ function setItems(items) {
 }
 
 function showFiltered() {
-  const { items: visible, total, matched } = resultView(rankedItems, labelFilter.value, languageFilter.value);
+  const { items: visible, total, matched } = resultView(rankedItems, labelFilter.value, languageFilter.value, skillsFilter.checked);
   const page = resultPage(visible, visibleLimit);
   render(page.items);
   showMore.hidden = !page.hasMore;
@@ -78,6 +79,7 @@ function applyFilters() {
 }
 labelFilter.addEventListener('change', applyFilters);
 languageFilter.addEventListener('change', applyFilters);
+skillsFilter.addEventListener('change', applyFilters);
 function render(items) {
   results.replaceChildren();
   for (const item of items) {
