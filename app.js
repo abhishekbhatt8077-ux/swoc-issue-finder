@@ -3,6 +3,7 @@ import { parseSkills, rankIssues, summarizeMatches } from './ranking.js';
 import { filterOptions, filterIssues } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
+import { loadPreferences, savePreferences } from './preferences.js';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
@@ -19,6 +20,16 @@ function showFailures(failures) {
 }
 const form = document.querySelector('#finder');
 const submit = form.querySelector('button');
+const reposInput = document.querySelector('#repos');
+const skillsInput = document.querySelector('#skills');
+const preferences = loadPreferences();
+reposInput.value = preferences.repos;
+skillsInput.value = preferences.skills;
+function rememberInputs() {
+  savePreferences({ repos: reposInput.value, skills: skillsInput.value });
+}
+reposInput.addEventListener('input', rememberInputs);
+skillsInput.addEventListener('input', rememberInputs);
 const filters = document.querySelector('#filters');
 const labelFilter = document.querySelector('#label-filter');
 const languageFilter = document.querySelector('#language-filter');
@@ -84,18 +95,19 @@ setItems(rankIssues(samples, []));
 status.textContent = "";
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  rememberInputs();
   showFailures([]);
   let repos;
   try {
-    repos = parseRepoUrls(document.querySelector('#repos').value);
+    repos = parseRepoUrls(reposInput.value);
   } catch (error) {
     resultsTitle.textContent = 'Results';
     setItems([]);
     status.textContent = error.message;
-    document.querySelector('#repos').focus();
+    reposInput.focus();
     return;
   }
-  const skills = parseSkills(document.querySelector('#skills').value);
+  const skills = parseSkills(skillsInput.value);
   resultsTitle.textContent = 'Results';
   setItems([]);
   status.textContent = 'Searching GitHub for open issues…';
