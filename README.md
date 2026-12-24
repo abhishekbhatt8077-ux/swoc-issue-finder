@@ -1,6 +1,6 @@
 # SWoC Issue Finder
 
-A browser-based finder for open, unassigned GitHub issues. Enter public repositories and your skills to see a ranked list with issue links, labels, last activity and recommendation reasons.
+A browser-based finder for open, unassigned GitHub issues. Enter public repositories and your skills to see a ranked list with issue links, labels, last activity and recommendation reasons. It helps beginners and new contributors choose a first contribution across several projects.
 
 ## Setup
 
@@ -16,20 +16,23 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 
 ## Usage
 
-1. Enter one public GitHub repository URL per line, such as `https://github.com/firstcontributions/first-contributions`.
-2. Enter comma-separated skills, such as `HTML, CSS, Markdown`.
-3. Select **Find matching issues**. Open an issue title to view it on GitHub.
-4. Filter the results by label or the repository's primary language. Select the All options to clear the filters.
+1. Enter one GitHub repository or issues URL per line, such as `github.com/firstcontributions/first-contributions/issues`. HTTP, HTTPS and www forms are accepted.
+2. Enter comma-separated skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
+3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
+4. Filter by label or the repository's primary language. Select the All options to clear the filters. Use **Show more** to reveal another 20 results.
+5. Open an issue title to view it in a new tab.
 
 The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues and assigned issues. A page can contain pull requests, so the results may be fewer than 300 per repository.
 
 ## Ranking
 
-Each matching skill in the title, body, labels or repository language adds five points. A beginner label adds four points, a help wanted label adds two, and activity within 30 days adds one. Ties use the most recent update and then the issue URL. Recommendations are suggestions. Check the issue discussion and contribution guide before starting work.
+Beginner-labelled issues appear first. Within each group, skill matches determine the order. A match in the title or labels adds three points per skill, a body match adds two, and a repository-language match adds one. Each skill contributes only its highest weight. Help-wanted labels and recent activity break ties, followed by the issue URL.
+
+Recognised beginner labels include `good-first-issue`, `first-timers-only`, `good first bug` and `starter`. The skill `C` does not match `C++` or `C#`. The skill `Go` matches labels and repository language only. Recommendations are suggestions. Check the issue discussion and contribution guide before starting work.
 
 ## API behavior
 
-The browser calls the public GitHub REST API without authentication. No tokens or secrets are needed or stored. GitHub may limit unauthenticated requests. The app displays a retry time when GitHub supplies one. If a repository cannot be fetched, the search reports the error and can be retried.
+The browser calls the public GitHub REST API without authentication. No tokens or secrets are needed or stored. GitHub may limit unauthenticated requests. The app displays a retry time when GitHub supplies one. If a repository cannot be fetched, its error is shown alongside any successful results. The search can be retried.
 
 ## Tests
 
@@ -51,4 +54,9 @@ The initial page shows illustrative issue cards and the search form.
 - `ranking.js` contains the scoring and eligibility rules.
 - `github.js` handles repository URLs and public API requests.
 - `filters.js` handles label and language filtering.
+- `search.js`, `preferences.js` and `display.js` handle partial results, remembered inputs and result display.
 - `tests/` contains fixture-based tests.
+
+## Codex
+
+Codex assisted with implementing the interface, ranking and API integration, adding regression tests, and documenting the project. The test suite runs locally with saved fixtures.
