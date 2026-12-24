@@ -11,7 +11,7 @@ test('keeps successful repositories and identifies each failure', async () => {
   });
   assert.deepEqual(issues, fixture.slice(0, 1));
   assert.deepEqual(failures, [
-    { repo: 'b/missing', reason: 'Not found', resetAt: null },
-    { repo: 'c/limited', reason: 'Rate limited', resetAt: 123 }
+    { repo: 'b/missing', kind: null, reason: 'Not found', resetAt: null },
+    { repo: 'c/limited', kind: null, reason: 'Rate limited', resetAt: 123 }
   ]);
 });

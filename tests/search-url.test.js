@@ -10,3 +10,17 @@ test('supports skill-only discovery and ignores unrelated URLs', () => {
   assert.equal(readSearchUrl('https://example.org/'), null);
   assert.deepEqual(readSearchUrl(searchUrl('https://example.org/', '', 'Python')), { repos: '', skills: 'Python' });
 });
+test('copies a search link or offers a fallback when clipboard is unavailable', async () => {
+  const { copySearchLink } = await import('../search-url.js');
+  let copied;
+  assert.equal(await copySearchLink('https://example.org/?skills=go', { writeText: async text => { copied = text; } }), true);
+  assert.equal(copied, 'https://example.org/?skills=go');
+  assert.equal(await copySearchLink('url', { writeText: async () => { throw new Error('denied'); } }), false);
+  assert.equal(await copySearchLink('url', undefined), false);
+});
+test('focuses and scrolls to the results heading', async () => {
+  const { focusResults } = await import('../search-url.js');
+  const calls = [];
+  focusResults({ focus: options => calls.push(['focus', options]), scrollIntoView: options => calls.push(['scroll', options]) });
+  assert.deepEqual(calls, [['focus', { preventScroll: true }], ['scroll', { block: 'start' }]]);
+});

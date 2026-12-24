@@ -18,14 +18,16 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 
 ## Usage
 
-1. Optionally enter one GitHub repository or issues URL per line, such as `github.com/stdlib-js/stdlib/issues`. Leave the field blank to discover issues across public repositories.
+1. Start with the skill box and chips. Optionally expand **Repository URLs (optional)** and enter one GitHub repository or issues URL per line.
 2. Select skill chips or enter comma-separated custom skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
 3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
 4. Filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
 5. Open an issue title to view it in a new tab. Save issues locally and open **Saved issues** to revisit them. Searches are encoded in the page URL for sharing. Cards show comments, relative activity and a six-month inactivity warning.
 6. Use **Dark mode** to override the system theme, or return to the system setting.
 
-Select **Try an example** to search `stdlib-js/stdlib` and `6529-Collections/6529-translate` with JavaScript, Markdown, HTML and CSS. Both repositories had open, unassigned `good first issue` results when checked through the GitHub API.
+Select **Try an example** to search Python and JavaScript with no repository URLs. If discovery is rate limited and returns no live issues, the app shows **Saved example results** with the snapshot capture date. The snapshot is a historical example, so check GitHub for the current issue status.
+
+Use **Copy search link** to share the current skills and optional repository URLs. If clipboard access is unavailable, the app displays a selectable link. After a search, focus moves to the Results heading.
 
 Without repository URLs, discovery searches for open, unassigned `good first issue` issues in non-archived repositories. Programming languages use GitHub language qualifiers and other skills use keywords. To limit requests, discovery searches at most four skills and fetches one page per skill. GitHub may rate-limit unauthenticated searches.
 
@@ -53,7 +55,7 @@ The tests use saved fixtures and mocked responses. They make no live API calls.
 
 ## Screenshots
 
-The results below come from a live search of the example repositories using JavaScript, Markdown, HTML and CSS. Beginner badges were verified for both repositories.
+The results below show a live Python and JavaScript example search filtered to the documentation label.
 
 ![SWoC Issue Finder live search results](docs/results.jpg)
 
@@ -65,7 +67,7 @@ The results below come from a live search of the example repositories using Java
 - `filters.js` handles label and language filtering.
 - `search.js`, `preferences.js` and `display.js` handle partial results, remembered inputs and result display.
 - `activity.js` formats activity dates and identifies inactive issues.
-- `example.js` provides the example search.
+- `example.js` provides the example search and uses the dated public snapshot in `example-snapshot.js` when rate limited.
 - `discovery.js`, `skills.js`, `saved.js`, `search-url.js` and `theme.js` support discovery, chips, bookmarks, sharing and themes.
 - `tests/` contains fixture-based tests.
 
