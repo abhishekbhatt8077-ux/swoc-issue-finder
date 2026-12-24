@@ -18,15 +18,15 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 
 ## Usage
 
-1. Enter one GitHub repository or issues URL per line, such as `github.com/firstcontributions/first-contributions/issues`. HTTP, HTTPS and www forms are accepted.
+1. Enter one GitHub repository or issues URL per line, such as `github.com/stdlib-js/stdlib/issues`. HTTP, HTTPS and www forms are accepted.
 2. Enter comma-separated skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
 3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
 4. Filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
 5. Open an issue title to view it in a new tab. Cards show comments, relative activity and a warning when an issue has been inactive for six months.
 
-Select **Try an example** to search two active public repositories with sample skills.
+Select **Try an example** to search `stdlib-js/stdlib` and `6529-Collections/6529-translate` with JavaScript, Markdown, HTML and CSS. Both repositories had open, unassigned `good first issue` results when checked through the GitHub API.
 
-The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues and assigned issues. A page can contain pull requests, so the results may be fewer than 300 per repository.
+The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues, assigned issues, and issues labelled `wontfix`, `duplicate`, `invalid` or `work in progress`. A page can contain pull requests, so the results may be fewer than 300 per repository.
 
 ## Ranking
 
@@ -48,7 +48,7 @@ The tests use saved fixtures and mocked responses. They make no live API calls.
 
 ## Screenshots
 
-The results below come from a live search of the example repositories using Markdown, HTML and CSS.
+The results below come from a live search of the example repositories using JavaScript, Markdown, HTML and CSS. Beginner badges were verified for both repositories.
 
 ![SWoC Issue Finder live search results](docs/results.jpg)
 

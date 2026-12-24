@@ -1,0 +1,8 @@
+[
+  {"title":"Keep this issue","state":"open","labels":[{"name":"good first issue"}],"html_url":"https://github.com/example/demo/issues/1"},
+  {"title":"Won't fix","state":"open","labels":[{"name":"wontfix"}]},
+  {"title":"Duplicate report","state":"open","labels":["Duplicate"]},
+  {"title":"Invalid report","state":"open","labels":["status: invalid"]},
+  {"title":"Work underway","state":"open","labels":[{"name":"work-in-progress"},{"name":"good first issue"}]},
+  {"title":"Another issue","state":"open","labels":["not invalid"]}
+]

@@ -8,8 +8,8 @@ test('example fills two valid repositories and skills before submitting', () => 
   const skills = { value: '' };
   let submitted = 0;
   runExample(repos, skills, () => {
-    assert.deepEqual(parseRepoUrls(repos.value), ['firstcontributions/first-contributions', 'mdn/content']);
-    assert.deepEqual(parseSkills(skills.value), ['markdown', 'html', 'css']);
+    assert.deepEqual(parseRepoUrls(repos.value), ['stdlib-js/stdlib', '6529-Collections/6529-translate']);
+    assert.deepEqual(parseSkills(skills.value), ['javascript', 'markdown', 'html', 'css']);
     submitted++;
   });
   assert.equal(submitted, 1);
