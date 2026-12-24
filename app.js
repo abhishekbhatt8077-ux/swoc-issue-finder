@@ -4,6 +4,7 @@ import { filterOptions, filterIssues } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
 import { loadPreferences, savePreferences } from './preferences.js';
+import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
@@ -34,9 +35,16 @@ const filters = document.querySelector('#filters');
 const labelFilter = document.querySelector('#label-filter');
 const languageFilter = document.querySelector('#language-filter');
 let rankedItems = [];
+let visibleLimit = PAGE_SIZE;
+const showMore = document.querySelector('#show-more');
+showMore.addEventListener('click', () => {
+  visibleLimit += PAGE_SIZE;
+  showFiltered();
+});
 
 function setItems(items) {
   rankedItems = items;
+  visibleLimit = PAGE_SIZE;
   const options = filterOptions(items);
   for (const [select, values, defaultText] of [
     [labelFilter, options.labels, 'All labels'],
@@ -50,16 +58,22 @@ function setItems(items) {
 
 function showFiltered() {
   const visible = filterIssues(rankedItems, labelFilter.value, languageFilter.value);
-  render(visible);
+  const page = resultPage(visible, visibleLimit);
+  render(page.items);
+  showMore.hidden = !page.hasMore;
   if (rankedItems.length) {
     const { total, matched } = summarizeMatches(rankedItems);
-    status.textContent = matched + ' of ' + total + ' issues match your skills. ' + visible.length + ' shown.';
+    status.textContent = matched + ' of ' + total + ' issues match your skills. ' + page.items.length + ' shown.';
     if (!visible.length) status.textContent += ' Change the filters to see more results.';
   }
 }
 
-labelFilter.addEventListener('change', showFiltered);
-languageFilter.addEventListener('change', showFiltered);
+function applyFilters() {
+  visibleLimit = PAGE_SIZE;
+  showFiltered();
+}
+labelFilter.addEventListener('change', applyFilters);
+languageFilter.addEventListener('change', applyFilters);
 function render(items) {
   results.replaceChildren();
   for (const item of items) {
@@ -67,7 +81,7 @@ function render(items) {
     card.className = 'issue';
     const heading = document.createElement('h3');
     const link = document.createElement('a');
-    link.href = item.html_url;
+    Object.assign(link, issueLinkAttributes(item.html_url));
     link.textContent = item.title;
     heading.append(link);
     card.append(heading);
