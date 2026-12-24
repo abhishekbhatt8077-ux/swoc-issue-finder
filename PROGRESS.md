@@ -16,3 +16,6 @@ Added accessible status messages for loading, invalid URLs, empty results, netwo
 
 ## 5. Filters and mobile layout
 Added combined label and repository-language filters, issue context and responsive styling. Twelve fixture tests passed. Browser checks covered combined filters, clearing filters and a 390-pixel mobile viewport.
+
+## 6. Documentation and final checks
+Added setup, usage, API limits, ranking details and a browser screenshot to the README. Corrected short skill matching and added a regression test. All 13 fixture tests passed and the final page was checked in the browser.

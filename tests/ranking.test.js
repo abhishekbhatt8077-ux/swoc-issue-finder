@@ -21,3 +21,7 @@ test('excludes closed, assigned and pull request records', () => {
   assert.deepEqual(rankIssues(issues, [], now).map(x => x.html_url),
     [issues[0].html_url, issues[1].html_url]);
 });
+test('short skills do not match letters inside words', () => {
+  assert.deepEqual(rankIssues(issues, ['r'], now).map(x => x.score),
+    rankIssues(issues, [], now).map(x => x.score));
+});

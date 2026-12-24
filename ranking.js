@@ -2,6 +2,12 @@ export function parseSkills(input) {
   return [...new Set(input.split(',').map(skill => skill.trim().toLowerCase()).filter(Boolean))];
 }
 
+// Match whole skill names so short names such as R do not match every word.
+function containsSkill(text, skill) {
+  const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(?<![\\p{L}\\p{N}_])' + escaped + '(?![\\p{L}\\p{N}_])', 'u').test(text);
+}
+
 // The input uses GitHub issue fields plus an optional repository language.
 export function rankIssues(issues, skills, now = Date.now()) {
   const normalized = skills.map(skill => skill.toLowerCase().trim()).filter(Boolean);
@@ -12,7 +18,7 @@ export function rankIssues(issues, skills, now = Date.now()) {
       const labels = (issue.labels ?? []).map(label =>
         (typeof label === 'string' ? label : label.name ?? '').toLowerCase());
       const searchable = [issue.title, issue.body, issue.language, ...labels].join(' ').toLowerCase();
-      const matches = normalized.filter(skill => searchable.includes(skill));
+      const matches = normalized.filter(skill => containsSkill(searchable, skill));
       const beginner = labels.some(label => /good first issue|beginner|easy|first timer/.test(label));
       const help = labels.some(label => label.includes('help wanted'));
       const age = now - Date.parse(issue.updated_at);

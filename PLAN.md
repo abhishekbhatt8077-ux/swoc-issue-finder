@@ -5,4 +5,4 @@
 - [x] 3. Live GitHub data
 - [x] 4. Loading, empty, invalid URL and rate limit states
 - [x] 5. Filters by label and language, mobile layout
-- [ ] 6. README with setup, usage and screenshots section
+- [x] 6. README with setup, usage and screenshots section
