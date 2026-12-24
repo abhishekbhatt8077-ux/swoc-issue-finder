@@ -1,6 +1,8 @@
 import { samples } from './samples.js';
 import { parseSkills, rankIssues } from './ranking.js';
+import { parseRepoUrls, fetchRepoIssues } from './github.js';
 const results = document.querySelector('#results');
+const resultsTitle = document.querySelector('#results-title');
 function render(items) {
   results.replaceChildren();
   for (const item of items) {
@@ -12,7 +14,7 @@ function render(items) {
     link.textContent = item.title;
     heading.append(link);
     card.append(heading);
-    for (const label of item.labels) {
+    for (const label of item.labels ?? []) {
       const tag = document.createElement('span');
       tag.className = 'tag';
       tag.textContent = typeof label === 'string' ? label : label.name;
@@ -27,7 +29,15 @@ function render(items) {
   }
 }
 render(rankIssues(samples, []));
-document.querySelector('#finder').addEventListener('submit', event => {
+document.querySelector('#finder').addEventListener('submit', async event => {
   event.preventDefault();
-  render(rankIssues(samples, parseSkills(document.querySelector('#skills').value)));
+  try {
+    const repos = parseRepoUrls(document.querySelector('#repos').value);
+    const skills = parseSkills(document.querySelector('#skills').value);
+    resultsTitle.textContent = 'Results';
+    const issues = (await Promise.all(repos.map(repo => fetchRepoIssues(repo)))).flat();
+    render(rankIssues(issues, skills));
+  } catch (error) {
+    results.replaceChildren(document.createTextNode(error.message));
+  }
 });

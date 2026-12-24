@@ -7,3 +7,6 @@ Added the form, sample cards and base styling. JavaScript syntax checks passed a
 
 ## 2. Ranking
 Added skill matching, beginner labels, recency ordering and eligibility checks in ranking.js. Four fixture tests passed and ranked sample cards were checked in the browser.
+
+## 3. Public GitHub data
+Connected repository metadata and paginated issue endpoints. Requests omit credentials and filter out pull requests and assigned issues. Six fixture tests passed, and a public search returned live results in the browser. Searches examine up to three pages per repository.

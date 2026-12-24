@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseRepoUrls, fetchRepoIssues } from '../github.js';
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/issues.json', import.meta.url)));
+test('parses and deduplicates repository URLs', () => {
+  assert.deepEqual(parseRepoUrls('https://github.com/Example/demo.git\nhttps://github.com/example/demo/'), ['example/demo']);
+  for (const value of ['', 'not a URL', 'https://example.com/a/b', 'https://github.com/a/b/issues']) {
+    assert.throws(() => parseRepoUrls(value));
+  }
+});
+test('loads paginated public issues and excludes assigned, closed and PR records', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push(url);
+    assert.equal(options.credentials, 'omit');
+    if (!url.includes('/issues?')) return { ok: true, json: async () => ({ language: 'CSS' }) };
+    const first = url.endsWith('page=1');
+    return { ok: true, headers: { get: () => first ? '<next>; rel="next"' : null },
+      json: async () => first ? fixture : [] };
+  };
+  const issues = await fetchRepoIssues('example/demo', fetcher);
+  assert.equal(calls.length, 3);
+  assert.equal(issues.length, 2);
+  assert.equal(issues[0].language, 'CSS');
+  assert.equal(issues[0].repository, 'example/demo');
+});

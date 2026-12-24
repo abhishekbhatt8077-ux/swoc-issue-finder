@@ -1,0 +1,48 @@
+export function parseRepoUrls(input) {
+  const lines = input.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (!lines.length) throw new Error('Enter at least one GitHub repository URL.');
+  const repos = new Map();
+  for (const line of lines) {
+    let url;
+    try { url = new URL(line); } catch { throw new Error('Enter a valid GitHub repository URL on each line.'); }
+    const parts = url.pathname.replace(/\/$/, '').split('/').slice(1);
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.port ||
+        url.username || url.password || url.search || url.hash || parts.length !== 2) {
+      throw new Error('Use repository URLs like https://github.com/owner/repository.');
+    }
+    const [owner, rawRepo] = parts;
+    const repo = rawRepo.replace(/\.git$/i, '');
+    if (!/^[a-z\d](?:[a-z\d-]*[a-z\d])?$/i.test(owner) ||
+        !/^[a-z\d_.-]+$/i.test(repo) || repo === '.' || repo === '..') {
+      throw new Error('Use a valid GitHub owner and repository name.');
+    }
+    const name = owner + '/' + repo;
+    repos.set(name.toLowerCase(), name);
+  }
+  return [...repos.values()];
+}
+
+async function request(url, fetcher) {
+  const response = await fetcher(url, {
+    headers: { Accept: 'application/vnd.github+json' },
+    credentials: 'omit'
+  });
+  if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + '.');
+  return { data: await response.json(), headers: response.headers };
+}
+
+export async function fetchRepoIssues(repo, fetcher = fetch) {
+  const base = 'https://api.github.com/repos/' + repo;
+  const { data: metadata } = await request(base, fetcher);
+  const issues = [];
+  for (let page = 1; page <= 3; page++) {
+    const { data, headers } = await request(base + '/issues?state=open&sort=updated&direction=desc&per_page=100&page=' + page, fetcher);
+    for (const issue of data) {
+      if (!issue.pull_request && issue.state === 'open' && !issue.assignee && !issue.assignees?.length) {
+        issues.push({ ...issue, language: metadata.language, repository: repo });
+      }
+    }
+    if (!headers?.get('link')?.includes('rel="next"')) break;
+  }
+  return issues;
+}
