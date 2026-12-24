@@ -8,7 +8,15 @@ const beginnerLabels = new Set([
 ]);
 
 export function isBeginnerLabel(label) {
-  const normalized = label.toLowerCase().trim().replace(/[-\s]+/g, ' ');
+  const trimDecorations = value => value.replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, '');
+  let normalized = trimDecorations(label.toLowerCase());
+  const separator = normalized.lastIndexOf(':');
+  if (separator >= 0) {
+    const prefix = normalized.slice(0, separator).trim();
+    if (!prefix || /\b(?:not|no|non)\b/.test(prefix)) return false;
+    normalized = trimDecorations(normalized.slice(separator + 1));
+  }
+  normalized = normalized.replace(/[-\s]+/g, ' ');
   return beginnerLabels.has(normalized);
 }
 

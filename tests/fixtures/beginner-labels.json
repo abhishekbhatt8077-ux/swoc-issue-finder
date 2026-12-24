@@ -1,4 +1,27 @@
 {
-  "accepted": ["good-first-issue", "good first issue", "first-timers-only", "first timers only", "good first bug", "starter", "Beginner-friendly", "easy"],
-  "rejected": ["not easy", "not-easy", "very easy to break", "beginner blocker", "starter kit"]
+  "accepted": [
+    "good-first-issue",
+    "good first issue",
+    "first-timers-only",
+    "first timers only",
+    "good first bug",
+    "starter",
+    "Beginner-friendly",
+    "easy",
+    "difficulty: easy",
+    "level: beginner",
+    "good first issue 🎉",
+    "✨ good-first-issue!",
+    "Difficulty: (easy)"
+  ],
+  "rejected": [
+    "not easy",
+    "not-easy",
+    "very easy to break",
+    "beginner blocker",
+    "starter kit",
+    "not easy 🎉",
+    "difficulty: not easy",
+    "not: easy"
+  ]
 }
