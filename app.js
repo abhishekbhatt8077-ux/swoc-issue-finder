@@ -1,12 +1,13 @@
-import { samples } from './samples.js?v=3';
-import { parseSkills, rankIssues } from './ranking.js?v=3';
-import { filterOptions, resultView } from './filters.js?v=3';
-import { parseRepoUrls } from './github.js?v=3';
-import { searchRepos } from './search.js?v=3';
-import { loadPreferences, savePreferences } from './preferences.js?v=3';
-import { issueActivity, relativeActivity } from './activity.js?v=3';
-import { runExample } from './example.js?v=3';
-import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js?v=3';
+import { samples } from './samples.js?v=4';
+import { parseSkills, rankIssues } from './ranking.js?v=4';
+import { filterOptions, resultView } from './filters.js?v=4';
+import { parseRepoUrls } from './github.js?v=4';
+import { discoverIssues } from './discovery.js?v=4';
+import { searchRepos } from './search.js?v=4';
+import { loadPreferences, savePreferences } from './preferences.js?v=4';
+import { issueActivity, relativeActivity } from './activity.js?v=4';
+import { runExample } from './example.js?v=4';
+import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js?v=4';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
@@ -143,7 +144,7 @@ form.addEventListener('submit', async event => {
   showFailures([]);
   let repos;
   try {
-    repos = parseRepoUrls(reposInput.value);
+    repos = reposInput.value.trim() ? parseRepoUrls(reposInput.value) : [];
   } catch (error) {
     resultsTitle.textContent = 'Results';
     setItems([]);
@@ -158,15 +159,16 @@ form.addEventListener('submit', async event => {
   submit.disabled = true;
   exampleButton.disabled = true;
   try {
-    const { issues, failures } = await searchRepos(repos);
+    const { issues, failures, skipped = 0 } = repos.length ? await searchRepos(repos) : await discoverIssues(skills);
     const ranked = rankIssues(issues, skills);
     setItems(ranked);
     showFailures(failures);
     if (!ranked.length) {
-      status.textContent = failures.length === repos.length ? 'No repositories could be loaded.'
+      status.textContent = failures.length && (!repos.length ? !issues.length : failures.length === repos.length) ? 'No searches could be loaded.'
         : 'No open, unassigned issues found in the searched pages.';
     }
-    if (failures.length && failures.length < repos.length) status.textContent += ' Some repositories could not be loaded.';
+    if (failures.length && ranked.length) status.textContent += ' Some searches could not be loaded.';
+    if (skipped) status.textContent += ' Searched the first four skills to limit GitHub requests.';
   } catch (error) {
     status.textContent = error.message || 'Something went wrong. Please try again.';
     if (error.resetAt) status.textContent += ' Limit resets at ' + new Date(error.resetAt).toLocaleString() + '.';
