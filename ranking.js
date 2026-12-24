@@ -2,6 +2,16 @@ export function parseSkills(input) {
   return [...new Set(input.split(',').map(skill => skill.trim().toLowerCase()).filter(Boolean))];
 }
 
+const beginnerLabels = new Set([
+  'good first issue', 'first timers only', 'good first bug', 'starter',
+  'beginner', 'beginner friendly', 'easy', 'first timer'
+]);
+
+export function isBeginnerLabel(label) {
+  const normalized = label.toLowerCase().trim().replace(/[-\s]+/g, ' ');
+  return beginnerLabels.has(normalized);
+}
+
 // Match whole skill names so short names such as R do not match every word.
 function containsSkill(text, skill) {
   const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -19,7 +29,7 @@ export function rankIssues(issues, skills, now = Date.now()) {
         (typeof label === 'string' ? label : label.name ?? '').toLowerCase());
       const searchable = [issue.title, issue.body, issue.language, ...labels].join(' ').toLowerCase();
       const matches = normalized.filter(skill => containsSkill(searchable, skill));
-      const beginner = labels.some(label => /good first issue|beginner|easy|first timer/.test(label));
+      const beginner = labels.some(isBeginnerLabel);
       const help = labels.some(label => label.includes('help wanted'));
       const age = now - Date.parse(issue.updated_at);
       const recent = Number.isFinite(age) && age >= 0 && age < 30 * 86400000;
