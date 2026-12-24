@@ -1,10 +1,22 @@
 import { samples } from './samples.js';
 import { parseSkills, rankIssues } from './ranking.js';
 import { filterOptions, filterIssues } from './filters.js';
-import { parseRepoUrls, fetchRepoIssues } from './github.js';
+import { parseRepoUrls } from './github.js';
+import { searchRepos } from './search.js';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
+const failuresList = document.querySelector('#failures');
+function showFailures(failures) {
+  failuresList.replaceChildren();
+  failuresList.hidden = !failures.length;
+  for (const failure of failures) {
+    const item = document.createElement('li');
+    item.textContent = failure.repo + ' — ' + failure.reason +
+      (failure.resetAt ? ' Limit resets at ' + new Date(failure.resetAt).toLocaleString() + '.' : '');
+    failuresList.append(item);
+  }
+}
 const form = document.querySelector('#finder');
 const submit = form.querySelector('button');
 const filters = document.querySelector('#filters');
@@ -71,6 +83,7 @@ setItems(rankIssues(samples, []));
 status.textContent = "";
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  showFailures([]);
   let repos;
   try {
     repos = parseRepoUrls(document.querySelector('#repos').value);
@@ -87,12 +100,15 @@ form.addEventListener('submit', async event => {
   status.textContent = 'Searching GitHub for open issues…';
   submit.disabled = true;
   try {
-    const issues = (await Promise.all(repos.map(repo => fetchRepoIssues(repo)))).flat();
+    const { issues, failures } = await searchRepos(repos);
     const ranked = rankIssues(issues, skills);
     setItems(ranked);
+    showFailures(failures);
     status.textContent = ranked.length
       ? ranked.length + ' matching issues found.'
-      : 'No open, unassigned issues found in the searched pages. Try another repository.';
+      : failures.length === repos.length ? 'No repositories could be loaded.'
+      : 'No open, unassigned issues found in the searched pages.';
+    if (failures.length && failures.length < repos.length) status.textContent += ' Some repositories could not be loaded.';
   } catch (error) {
     status.textContent = error.message || 'Something went wrong. Please try again.';
     if (error.resetAt) status.textContent += ' Limit resets at ' + new Date(error.resetAt).toLocaleString() + '.';
