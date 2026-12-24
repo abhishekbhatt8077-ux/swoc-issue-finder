@@ -2,6 +2,7 @@ import { samples } from './samples.js?v=4';
 import { parseSkills, rankIssues } from './ranking.js?v=4';
 import { filterOptions, resultView } from './filters.js?v=4';
 import { parseRepoUrls } from './github.js?v=4';
+import { loadSaved, persistSaved, toggleSaved } from './saved.js?v=4';
 import { SKILL_GROUPS, skillSelected, toggleSkill } from './skills.js?v=4';
 import { discoverIssues } from './discovery.js?v=4';
 import { searchRepos } from './search.js?v=4';
@@ -71,6 +72,17 @@ const labelFilter = document.querySelector('#label-filter');
 const languageFilter = document.querySelector('#language-filter');
 const skillsFilter = document.querySelector('#skills-filter');
 let rankedItems = [];
+let savedItems = loadSaved();
+let viewingSaved = false;
+let browseTitle = 'Sample issues';
+const savedButton = document.querySelector('#view-saved');
+savedButton.addEventListener('click', () => {
+  viewingSaved = !viewingSaved;
+  resultsTitle.textContent = viewingSaved ? 'Saved issues' : browseTitle;
+  savedButton.textContent = viewingSaved ? 'Back to results' : 'Saved issues';
+  visibleLimit = PAGE_SIZE;
+  showFiltered();
+});
 let visibleLimit = PAGE_SIZE;
 const showMore = document.querySelector('#show-more');
 showMore.addEventListener('click', () => {
@@ -93,6 +105,15 @@ function setItems(items) {
 }
 
 function showFiltered() {
+  if (viewingSaved) {
+    const page = resultPage(savedItems, visibleLimit);
+    render(page.items);
+    filters.hidden = true;
+    showMore.hidden = !page.hasMore;
+    status.textContent = savedItems.length ? savedItems.length + ' saved issues. ' + page.items.length + ' shown.' : 'No saved issues yet.';
+    return;
+  }
+  filters.hidden = !rankedItems.length;
   const { items: visible, total, matched } = resultView(rankedItems, labelFilter.value, languageFilter.value, skillsFilter.checked);
   const page = resultPage(visible, visibleLimit);
   render(page.items);
@@ -161,6 +182,21 @@ function render(items) {
       note.textContent = 'May be inactive';
       card.append(note);
     }
+    if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/issues\/\d+$/.test(item.html_url ?? '')) {
+      const save = document.createElement('button');
+      const isSaved = savedItems.some(entry => entry.html_url === item.html_url);
+      save.type = 'button';
+      save.className = 'secondary save-issue';
+      save.textContent = isSaved ? 'Remove from saved' : 'Save issue';
+      save.setAttribute('aria-pressed', String(isSaved));
+      save.addEventListener('click', () => {
+        savedItems = toggleSaved(savedItems, item);
+        const persisted = persistSaved(savedItems);
+        showFiltered();
+        if (!persisted) status.textContent += ' Storage is unavailable; changes last until this page closes.';
+      });
+      card.append(save);
+    }
     results.append(card);
   }
 }
@@ -168,6 +204,9 @@ setItems(rankIssues(samples, []));
 status.textContent = "";
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  viewingSaved = false;
+  savedButton.textContent = 'Saved issues';
+  browseTitle = 'Results';
   rememberInputs();
   syncChips();
   showFailures([]);

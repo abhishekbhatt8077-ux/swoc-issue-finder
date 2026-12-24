@@ -58,3 +58,5 @@ button.secondary:hover{background:#e4eee8}
 .skill-chips legend{font-size:.8rem;font-weight:650;padding:0 4px}
 button.chip{width:auto;padding:4px 9px;margin:2px;background:white;color:#17634f;border:1px solid #9aada4;border-radius:16px;font-size:.8rem}
 button.chip[aria-pressed="true"]{background:#17634f;color:white;border-color:#17634f}
+.results-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.save-issue{font-size:.8rem;padding:4px 9px;margin-top:6px}
