@@ -1,5 +1,7 @@
 # SWoC Issue Finder
 
+[Live demo](https://abhishekbhatt8077-ux.github.io/swoc-issue-finder-demo/)
+
 A browser-based finder for open, unassigned GitHub issues. Enter public repositories and your skills to see a ranked list with issue links, labels, last activity and recommendation reasons. It helps beginners and new contributors choose a first contribution across several projects.
 
 ## Setup
@@ -19,8 +21,10 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 1. Enter one GitHub repository or issues URL per line, such as `github.com/firstcontributions/first-contributions/issues`. HTTP, HTTPS and www forms are accepted.
 2. Enter comma-separated skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
 3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
-4. Filter by label or the repository's primary language. Select the All options to clear the filters. Use **Show more** to reveal another 20 results.
-5. Open an issue title to view it in a new tab.
+4. Filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
+5. Open an issue title to view it in a new tab. Cards show comments, relative activity and a warning when an issue has been inactive for six months.
+
+Select **Try an example** to search two active public repositories with sample skills.
 
 The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues and assigned issues. A page can contain pull requests, so the results may be fewer than 300 per repository.
 
@@ -28,7 +32,7 @@ The initial cards are illustrative samples. A search replaces them with live res
 
 Beginner-labelled issues appear first. Within each group, skill matches determine the order. A match in the title or labels adds three points per skill, a body match adds two, and a repository-language match adds one. Each skill contributes only its highest weight. Help-wanted labels and recent activity break ties, followed by the issue URL.
 
-Recognised beginner labels include `good-first-issue`, `first-timers-only`, `good first bug` and `starter`. The skill `C` does not match `C++` or `C#`. The skill `Go` matches labels and repository language only. Recommendations are suggestions. Check the issue discussion and contribution guide before starting work.
+Recognised beginner labels include `good-first-issue`, `first-timers-only`, `good first bug` and `starter`, including prefixes such as `difficulty: easy` and decorative emoji. The skill `C` does not match `C++` or `C#`. The skill `Go` matches labels and repository language only. Recommendations are suggestions. Check the issue discussion and contribution guide before starting work.
 
 ## API behavior
 
@@ -44,9 +48,9 @@ The tests use saved fixtures and mocked responses. They make no live API calls.
 
 ## Screenshots
 
-The initial page shows illustrative issue cards and the search form.
+The results below come from a live search of the example repositories using Markdown, HTML and CSS.
 
-![SWoC Issue Finder sample page](docs/preview.jpg)
+![SWoC Issue Finder live search results](docs/results.jpg)
 
 ## Files
 
@@ -55,6 +59,8 @@ The initial page shows illustrative issue cards and the search form.
 - `github.js` handles repository URLs and public API requests.
 - `filters.js` handles label and language filtering.
 - `search.js`, `preferences.js` and `display.js` handle partial results, remembered inputs and result display.
+- `activity.js` formats activity dates and identifies inactive issues.
+- `example.js` provides the example search.
 - `tests/` contains fixture-based tests.
 
 ## Codex
