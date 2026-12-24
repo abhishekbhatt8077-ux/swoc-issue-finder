@@ -53,3 +53,8 @@ button.secondary:hover{background:#e4eee8}
   .issue{padding:12px}
   .filters .checkbox{align-items:flex-start}
 }
+.skill-chips{display:grid;gap:8px}
+.skill-chips fieldset{border:1px solid #d4dfd9;border-radius:8px;margin:0;padding:6px 10px 8px;min-width:0}
+.skill-chips legend{font-size:.8rem;font-weight:650;padding:0 4px}
+button.chip{width:auto;padding:4px 9px;margin:2px;background:white;color:#17634f;border:1px solid #9aada4;border-radius:16px;font-size:.8rem}
+button.chip[aria-pressed="true"]{background:#17634f;color:white;border-color:#17634f}

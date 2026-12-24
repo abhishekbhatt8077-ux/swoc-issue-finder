@@ -2,6 +2,7 @@ import { samples } from './samples.js?v=4';
 import { parseSkills, rankIssues } from './ranking.js?v=4';
 import { filterOptions, resultView } from './filters.js?v=4';
 import { parseRepoUrls } from './github.js?v=4';
+import { SKILL_GROUPS, skillSelected, toggleSkill } from './skills.js?v=4';
 import { discoverIssues } from './discovery.js?v=4';
 import { searchRepos } from './search.js?v=4';
 import { loadPreferences, savePreferences } from './preferences.js?v=4';
@@ -30,6 +31,33 @@ const skillsInput = document.querySelector('#skills');
 const preferences = loadPreferences();
 reposInput.value = preferences.repos;
 skillsInput.value = preferences.skills;
+const chipContainer = document.querySelector('#skill-chips');
+const chips = [];
+function syncChips() {
+  for (const [button, skill] of chips) button.setAttribute('aria-pressed', String(skillSelected(skillsInput.value, skill)));
+}
+for (const [group, values] of Object.entries(SKILL_GROUPS)) {
+  const field = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = group;
+  field.append(legend);
+  for (const skill of values) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chip';
+    button.textContent = skill;
+    button.addEventListener('click', () => {
+      skillsInput.value = toggleSkill(skillsInput.value, skill);
+      rememberInputs();
+      syncChips();
+    });
+    chips.push([button, skill]);
+    field.append(button);
+  }
+  chipContainer.append(field);
+}
+skillsInput.addEventListener('input', syncChips);
+syncChips();
 function rememberInputs() {
   savePreferences({ repos: reposInput.value, skills: skillsInput.value });
 }
@@ -141,6 +169,7 @@ status.textContent = "";
 form.addEventListener('submit', async event => {
   event.preventDefault();
   rememberInputs();
+  syncChips();
   showFailures([]);
   let repos;
   try {
