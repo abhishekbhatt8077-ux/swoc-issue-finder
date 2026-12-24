@@ -25,3 +25,21 @@ test('loads paginated public issues and excludes assigned, closed and PR records
   assert.equal(issues[0].language, 'CSS');
   assert.equal(issues[0].repository, 'example/demo');
 });
+test('reports rate limits and reset time', async () => {
+  const fetcher = async () => ({ ok: false, status: 403, headers: {
+    get: key => ({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1800000000' })[key] ?? null
+  } });
+  await assert.rejects(fetchRepoIssues('example/demo', fetcher), error =>
+    error.kind === 'rate-limit' && error.resetAt === 1800000000000);
+});
+test('reports missing repositories and network failures', async () => {
+  await assert.rejects(fetchRepoIssues('example/demo', async () => ({ ok: false, status: 404 })),
+    error => error.kind === 'not-found');
+  await assert.rejects(fetchRepoIssues('example/demo', async () => { throw new Error('offline'); }),
+    error => error.kind === 'network');
+});
+test('returns no issues for an empty response', async () => {
+  const fetcher = async url => ({ ok: true, headers: { get: () => null },
+    json: async () => url.includes('/issues?') ? [] : { language: null } });
+  assert.deepEqual(await fetchRepoIssues('example/demo', fetcher), []);
+});

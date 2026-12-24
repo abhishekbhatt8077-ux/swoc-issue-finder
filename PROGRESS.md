@@ -10,3 +10,6 @@ Added skill matching, beginner labels, recency ordering and eligibility checks i
 
 ## 3. Public GitHub data
 Connected repository metadata and paginated issue endpoints. Requests omit credentials and filter out pull requests and assigned issues. Six fixture tests passed, and a public search returned live results in the browser. Searches examine up to three pages per repository.
+
+## 4. Search states
+Added accessible status messages for loading, invalid URLs, empty results, network errors and rate limits, including reset time when available. Nine fixture tests passed and invalid input feedback was checked in the browser.
