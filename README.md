@@ -18,13 +18,18 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 
 ## Usage
 
-1. Enter one GitHub repository or issues URL per line, such as `github.com/stdlib-js/stdlib/issues`. HTTP, HTTPS and www forms are accepted.
-2. Enter comma-separated skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
+1. Optionally enter one GitHub repository or issues URL per line, such as `github.com/stdlib-js/stdlib/issues`. Leave the field blank to discover issues across public repositories.
+2. Select skill chips or enter comma-separated custom skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
 3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
 4. Filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
-5. Open an issue title to view it in a new tab. Cards show comments, relative activity and a warning when an issue has been inactive for six months.
+5. Open an issue title to view it in a new tab. Save issues locally and open **Saved issues** to revisit them. Searches are encoded in the page URL for sharing. Cards show comments, relative activity and a six-month inactivity warning.
+6. Use **Dark mode** to override the system theme, or return to the system setting.
 
 Select **Try an example** to search `stdlib-js/stdlib` and `6529-Collections/6529-translate` with JavaScript, Markdown, HTML and CSS. Both repositories had open, unassigned `good first issue` results when checked through the GitHub API.
+
+Without repository URLs, discovery searches for open, unassigned `good first issue` issues in non-archived repositories. Programming languages use GitHub language qualifiers and other skills use keywords. To limit requests, discovery searches at most four skills and fetches one page per skill. GitHub may rate-limit unauthenticated searches.
+
+Aliases include `js`, `ts`, `py`, `cpp`, `node`, `k8s` and `golang`.
 
 The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues, assigned issues, and issues labelled `wontfix`, `duplicate`, `invalid` or `work in progress`. A page can contain pull requests, so the results may be fewer than 300 per repository.
 
@@ -61,6 +66,7 @@ The results below come from a live search of the example repositories using Java
 - `search.js`, `preferences.js` and `display.js` handle partial results, remembered inputs and result display.
 - `activity.js` formats activity dates and identifies inactive issues.
 - `example.js` provides the example search.
+- `discovery.js`, `skills.js`, `saved.js`, `search-url.js` and `theme.js` support discovery, chips, bookmarks, sharing and themes.
 - `tests/` contains fixture-based tests.
 
 ## Codex

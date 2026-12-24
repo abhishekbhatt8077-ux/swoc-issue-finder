@@ -1,5 +1,5 @@
-import { normalizeSkill } from './skills.js?v=4';
-import { requestGitHub } from './github.js?v=4';
+import { normalizeSkill } from './skills.js?v=5';
+import { requestGitHub } from './github.js?v=5';
 
 const languages = new Map(['JavaScript','TypeScript','Python','C','C++','C#','Java','Go','Rust',
   'Ruby','PHP','Swift','Kotlin','Dart','HTML','CSS','Scala','R','Shell','Elixir'].map(name => [name.toLowerCase(), name]));

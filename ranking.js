@@ -1,4 +1,4 @@
-import { normalizeSkill } from './skills.js?v=4';
+import { normalizeSkill } from './skills.js?v=5';
 export function parseSkills(input) {
   return [...new Set(input.split(',').map(normalizeSkill).filter(Boolean))];
 }
