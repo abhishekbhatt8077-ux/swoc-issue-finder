@@ -14,8 +14,12 @@ test('ranks matching beginner issues and explains the result', () => {
   assert.match(ranked[0].reason, /css.*beginner/i);
   assert.match(ranked[1].reason, /help wanted/i);
 });
-test('skill matches can change the order', () => {
-  assert.equal(rankIssues(issues, ['markdown'], now)[0].title, 'Improve guide');
+test('beginner labels take priority over skill matches', () => {
+  assert.equal(rankIssues(issues, ['markdown'], now)[0].title, 'Update CSS examples');
+});
+test('skill matches order issues within the same beginner group', () => {
+  const comparable = [{ ...issues[0], labels: [] }, issues[1]];
+  assert.equal(rankIssues(comparable, ['markdown'], now)[0].title, 'Improve guide');
 });
 test('excludes closed, assigned and pull request records', () => {
   assert.deepEqual(rankIssues(issues, [], now).map(x => x.html_url),
@@ -24,4 +28,10 @@ test('excludes closed, assigned and pull request records', () => {
 test('short skills do not match letters inside words', () => {
   assert.deepEqual(rankIssues(issues, ['r'], now).map(x => x.score),
     rankIssues(issues, [], now).map(x => x.score));
+});
+test('title and label matches outweigh a repository-language match', () => {
+  const weighted = JSON.parse(readFileSync(new URL('./fixtures/weighted-issues.json', import.meta.url)));
+  const ranked = rankIssues(weighted, ['python'], now);
+  assert.deepEqual(ranked.map(issue => issue.skillScore), [3, 3, 1]);
+  assert.equal(ranked[2].html_url, weighted[0].html_url);
 });

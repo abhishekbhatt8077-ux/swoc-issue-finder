@@ -27,22 +27,27 @@ export function rankIssues(issues, skills, now = Date.now()) {
     .map(issue => {
       const labels = (issue.labels ?? []).map(label =>
         (typeof label === 'string' ? label : label.name ?? '').toLowerCase());
-      const searchable = [issue.title, issue.body, issue.language, ...labels].join(' ').toLowerCase();
-      const matches = normalized.filter(skill => containsSkill(searchable, skill));
+      const title = (issue.title ?? '').toLowerCase();
+      const body = (issue.body ?? '').toLowerCase();
+      const language = (issue.language ?? '').toLowerCase();
+      const matches = normalized.map(skill => {
+        const weight = containsSkill(title, skill) || labels.some(label => containsSkill(label, skill)) ? 3
+          : containsSkill(body, skill) ? 2 : containsSkill(language, skill) ? 1 : 0;
+        return { skill, weight };
+      }).filter(match => match.weight);
       const beginner = labels.some(isBeginnerLabel);
       const help = labels.some(label => label.includes('help wanted'));
-      const age = now - Date.parse(issue.updated_at);
-      const recent = Number.isFinite(age) && age >= 0 && age < 30 * 86400000;
-      const score = matches.length * 5 + (beginner ? 4 : 0) + (help ? 2 : 0) + (recent ? 1 : 0);
+      const skillScore = matches.reduce((total, match) => total + match.weight, 0);
       const reasons = [];
-      if (matches.length) reasons.push('Matches your ' + matches.join(', ') + ' skills');
+      if (matches.length) reasons.push('Matches your ' + matches.map(match => match.skill).join(', ') + ' skills');
       if (beginner) reasons.push('marked beginner-friendly');
       else if (help) reasons.push('marked help wanted');
       if (!reasons.length) reasons.push('Open and available for a first contribution');
       const reason = reasons.join('; ');
-      return { ...issue, score, reason: reason[0].toUpperCase() + reason.slice(1) + '.' };
+      return { ...issue, beginner, skillScore, skillMatchCount: matches.length, help, score: skillScore, reason: reason[0].toUpperCase() + reason.slice(1) + '.' };
     })
-    .sort((a, b) => b.score - a.score ||
+    .sort((a, b) => Number(b.beginner) - Number(a.beginner) || b.skillScore - a.skillScore ||
+      Number(b.help) - Number(a.help) ||
       (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0) ||
       (a.html_url ?? '').localeCompare(b.html_url ?? ''));
 }
