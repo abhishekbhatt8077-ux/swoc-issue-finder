@@ -41,3 +41,15 @@ button.secondary:hover{background:#e4eee8}
 .filters .checkbox{display:flex;align-items:center;gap:8px;flex-basis:100%;font-weight:500;min-width:0}
 .checkbox input{width:18px;height:18px;margin:0;accent-color:#17634f;flex:none}
 .inactive{color:#77500c;background:#fff1d5;border-radius:6px;display:table;padding:2px 8px;font-size:.85rem;margin:8px 0 0}
+.issue{padding:14px 16px;margin-bottom:8px;border-radius:10px;overflow-wrap:anywhere}
+.issue h3{font-size:1.05rem;line-height:1.35;margin:0 0 5px}
+.issue .context{margin:0 0 5px}
+.issue .tag,.beginner-badge{font-size:.75rem;line-height:1.4;padding:2px 7px;margin:0 4px 3px 0;vertical-align:middle}
+.beginner-badge{display:inline-block;background:#e4e8ff;color:#273c87;border:1px solid #aab7f0;border-radius:12px;font-weight:700}
+.reason{margin:5px 0;font-size:.9rem}
+.issue-meta{margin:4px 0 0;color:#53685f;font-size:.8rem}
+.issue-meta small{font-size:inherit}
+@media(max-width:600px){
+  .issue{padding:12px}
+  .filters .checkbox{align-items:flex-start}
+}

@@ -17,3 +17,11 @@ test('reports comment counts and inactivity together', () => {
     { comments: 4, inactive: true });
   assert.equal(issueActivity({}, now).comments, 0);
 });
+test('formats relative activity dates for compact cards', async () => {
+  const { relativeActivity } = await import('../activity.js');
+  assert.equal(relativeActivity('2026-12-21T12:00:00Z', now), '3 days ago');
+  assert.equal(relativeActivity('2026-12-23T12:00:00Z', now), 'Yesterday');
+  assert.equal(relativeActivity('2026-12-24T12:00:00Z', now), 'Today');
+  assert.equal(relativeActivity('invalid', now), 'Activity date unavailable');
+  assert.equal(relativeActivity('2026-11-24T12:00:00Z', now), '1 month ago');
+});

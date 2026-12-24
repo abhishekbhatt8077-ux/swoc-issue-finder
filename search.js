@@ -1,4 +1,4 @@
-import { fetchRepoIssues } from './github.js';
+import { fetchRepoIssues } from './github.js?v=2';
 
 export async function searchRepos(repos, fetchRepo = fetchRepoIssues) {
   const settled = await Promise.allSettled(repos.map(repo => Promise.resolve().then(() => fetchRepo(repo))));

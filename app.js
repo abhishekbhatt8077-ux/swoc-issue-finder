@@ -1,12 +1,12 @@
-import { samples } from './samples.js';
-import { parseSkills, rankIssues } from './ranking.js';
-import { filterOptions, resultView } from './filters.js';
-import { parseRepoUrls } from './github.js';
-import { searchRepos } from './search.js';
-import { loadPreferences, savePreferences } from './preferences.js';
-import { issueActivity } from './activity.js';
-import { runExample } from './example.js';
-import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js';
+import { samples } from './samples.js?v=2';
+import { parseSkills, rankIssues } from './ranking.js?v=2';
+import { filterOptions, resultView } from './filters.js?v=2';
+import { parseRepoUrls } from './github.js?v=2';
+import { searchRepos } from './search.js?v=2';
+import { loadPreferences, savePreferences } from './preferences.js?v=2';
+import { issueActivity, relativeActivity } from './activity.js?v=2';
+import { runExample } from './example.js?v=2';
+import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js?v=2';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
@@ -92,6 +92,12 @@ function render(items) {
     link.textContent = item.title;
     heading.append(link);
     card.append(heading);
+    if (item.beginner) {
+      const badge = document.createElement('span');
+      badge.className = 'beginner-badge';
+      badge.textContent = 'Beginner friendly';
+      card.append(badge);
+    }
     if (item.repository || item.language) {
       const context = document.createElement('p');
       context.className = 'context';
@@ -106,12 +112,20 @@ function render(items) {
     }
     const detail = document.createElement('p');
     detail.textContent = item.reason;
-    const activity = document.createElement('small');
-    activity.textContent = 'Last activity: ' + new Date(item.updated_at).toLocaleDateString();
+    const activity = document.createElement('time');
+    if (Number.isFinite(Date.parse(item.updated_at))) {
+      activity.dateTime = item.updated_at;
+      activity.title = new Date(item.updated_at).toLocaleString();
+    }
+    activity.textContent = relativeActivity(item.updated_at);
     const { comments, inactive } = issueActivity(item);
     const commentCount = document.createElement('small');
     commentCount.textContent = comments + (comments === 1 ? ' comment' : ' comments');
-    card.append(detail, activity, document.createTextNode(' · '), commentCount);
+    const meta = document.createElement('p');
+    meta.className = 'issue-meta';
+    meta.append(document.createTextNode('Last activity: '), activity, document.createTextNode(' · '), commentCount);
+    detail.className = 'reason';
+    card.append(detail, meta);
     if (inactive) {
       const note = document.createElement('p');
       note.className = 'inactive';
