@@ -32,6 +32,11 @@ test('rate-limited example uses dated real snapshot', async () => {
   assert.ok(result.issues.every(issue => /^https:\/\/github\.com\//.test(issue.html_url)));
 });
 test('other failures do not masquerade as saved results', async () => {
-  const result = await searchExample([], async () => ({ issues: [], failures: [{ kind: 'network' }] }));
+  const result = await searchExample([], async () => ({ issues: [], failures: [{ kind: 'http' }] }));
   assert.equal(result.snapshotDate, undefined);
+});
+test('T289 offline example uses the dated snapshot', async () => {
+  const result = await searchExample(['python'], async () => ({ issues: [], failures: [{ kind: 'network' }] }));
+  assert.equal(result.snapshotDate, EXAMPLE_SNAPSHOT.capturedAt);
+  assert.ok(result.issues.length);
 });

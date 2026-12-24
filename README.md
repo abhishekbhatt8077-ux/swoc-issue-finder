@@ -74,3 +74,12 @@ The results below show a live Python and JavaScript example search filtered to t
 ## Codex
 
 Codex assisted with implementing the interface, ranking and API integration, adding regression tests, and documenting the project. The test suite runs locally with saved fixtures.
+
+## Release checks
+
+Run `npm test` for the Node checks. For the mocked browser suite, run
+`npm install`, `npx playwright install chromium`, then `npm run test:browser`.
+The separate `npm run test:live` command opens the deployed demo.
+
+See [the final test plan](FINAL_TEST_PLAN.md) and
+[the verification report](RELEASE_TEST_RESULTS.md) for coverage and outstanding checks.
