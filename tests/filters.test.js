@@ -15,3 +15,14 @@ test('filters combine without changing the original order', () => {
 test('unknown languages can be filtered', () => {
   assert.equal(filterIssues([{ title: 'Example' }], '', 'Unknown').length, 1);
 });
+test('match counts and totals reflect the filtered results', async () => {
+  const { resultView } = await import('../filters.js');
+  const { rankIssues } = await import('../ranking.js');
+  const ranked = rankIssues(issues, ['css']);
+  const view = resultView(ranked, 'help wanted', 'Markdown');
+  assert.equal(view.total, 1);
+  assert.equal(view.matched, 0);
+  assert.equal(view.items[0].title, 'Improve guide');
+  assert.deepEqual(resultView(ranked, 'missing').items, []);
+  assert.equal(resultView(ranked, 'missing').total, 0);
+});

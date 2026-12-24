@@ -1,3 +1,4 @@
+import { summarizeMatches } from './ranking.js';
 function labelNames(issue) {
   return (issue.labels ?? []).map(label => typeof label === 'string' ? label : label.name)
     .filter(Boolean);
@@ -16,4 +17,9 @@ export function filterIssues(issues, label = '', language = '') {
   return issues.filter(issue =>
     (!label || labelNames(issue).some(name => name.toLowerCase() === label.toLowerCase())) &&
     (!language || (issue.language || 'Unknown').toLowerCase() === language.toLowerCase()));
+}
+
+export function resultView(issues, label = '', language = '') {
+  const items = filterIssues(issues, label, language);
+  return { items, ...summarizeMatches(items) };
 }

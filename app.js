@@ -1,6 +1,6 @@
 import { samples } from './samples.js';
-import { parseSkills, rankIssues, summarizeMatches } from './ranking.js';
-import { filterOptions, filterIssues } from './filters.js';
+import { parseSkills, rankIssues } from './ranking.js';
+import { filterOptions, resultView } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
 import { loadPreferences, savePreferences } from './preferences.js';
@@ -57,12 +57,11 @@ function setItems(items) {
 }
 
 function showFiltered() {
-  const visible = filterIssues(rankedItems, labelFilter.value, languageFilter.value);
+  const { items: visible, total, matched } = resultView(rankedItems, labelFilter.value, languageFilter.value);
   const page = resultPage(visible, visibleLimit);
   render(page.items);
   showMore.hidden = !page.hasMore;
   if (rankedItems.length) {
-    const { total, matched } = summarizeMatches(rankedItems);
     status.textContent = matched + ' of ' + total + ' issues match your skills. ' + page.items.length + ' shown.';
     if (!visible.length) status.textContent += ' Change the filters to see more results.';
   }
