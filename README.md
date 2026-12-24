@@ -18,11 +18,11 @@ Open [http://localhost:8000](http://localhost:8000). You can also run `python3 -
 
 ## Usage
 
-1. Start with the skill box and chips. Optionally expand **Repository URLs (optional)** and enter one GitHub repository or issues URL per line.
+1. Start with the skill chips or type custom skills. Selected skills appear in the headline and can be removed there. Optionally expand **Repository URLs (optional)** and enter one GitHub repository or issues URL per line.
 2. Select skill chips or enter comma-separated custom skills, such as `HTML, CSS, Markdown`. The browser remembers both fields when local storage is available.
 3. Select **Find issues**. The summary shows how many issues match your skills and how many eligible issues were found. Failed repositories are listed with their reasons while successful results remain visible.
-4. Filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
-5. Open an issue title to view it in a new tab. Save issues locally and open **Saved issues** to revisit them. Searches are encoded in the page URL for sharing. Cards show comments, relative activity and a six-month inactivity warning.
+4. Open **More filters** to filter by label or the repository's primary language. Select **Only show issues matching my skills** to narrow the list further. Counts update with the filters. Use **Show more** to reveal another 20 results.
+5. Open an issue title to view it in a new tab. Save issues locally and open **Saved issues** to revisit them. Searches are encoded in the page URL for sharing. The divided issue list groups results by reply count and shows relative activity and a six-month inactivity warning.
 6. Use **Dark mode** to override the system theme, or return to the system setting.
 
 Select **Try an example** to search Python and JavaScript with no repository URLs. If discovery is rate limited and returns no live issues, the app shows **Saved example results** with the snapshot capture date. The snapshot is a historical example, so check GitHub for the current issue status.
@@ -33,7 +33,7 @@ Without repository URLs, discovery searches for open, unassigned `good first iss
 
 Aliases include `js`, `ts`, `py`, `cpp`, `node`, `k8s` and `golang`.
 
-The initial cards are illustrative samples. A search replaces them with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues, assigned issues, and issues labelled `wontfix`, `duplicate`, `invalid` or `work in progress`. A page can contain pull requests, so the results may be fewer than 300 per repository.
+The initial list shows a dated saved example snapshot. A search replaces it with live results. The app checks up to three pages of the most recently updated issues per repository, excluding pull requests, closed issues, assigned issues, and issues labelled `wontfix`, `duplicate`, `invalid` or `work in progress`. A page can contain pull requests, so the results may be fewer than 300 per repository.
 
 ## Ranking
 
