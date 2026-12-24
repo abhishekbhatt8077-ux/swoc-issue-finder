@@ -2,6 +2,7 @@ import { samples } from './samples.js?v=4';
 import { parseSkills, rankIssues } from './ranking.js?v=4';
 import { filterOptions, resultView } from './filters.js?v=4';
 import { parseRepoUrls } from './github.js?v=4';
+import { searchUrl, readSearchUrl } from './search-url.js?v=4';
 import { loadSaved, persistSaved, toggleSaved } from './saved.js?v=4';
 import { SKILL_GROUPS, skillSelected, toggleSkill } from './skills.js?v=4';
 import { discoverIssues } from './discovery.js?v=4';
@@ -202,6 +203,20 @@ function render(items) {
 }
 setItems(rankIssues(samples, []));
 status.textContent = "";
+let restoringSearch = false;
+function restoreSearchFromUrl() {
+  const query = readSearchUrl(location.href);
+  if (!query) return;
+  reposInput.value = query.repos;
+  skillsInput.value = query.skills;
+  syncChips();
+  if (query.skills.trim()) {
+    restoringSearch = true;
+    form.requestSubmit();
+    restoringSearch = false;
+  }
+}
+window.addEventListener('popstate', restoreSearchFromUrl);
 form.addEventListener('submit', async event => {
   event.preventDefault();
   viewingSaved = false;
@@ -219,6 +234,10 @@ form.addEventListener('submit', async event => {
     status.textContent = error.message;
     reposInput.focus();
     return;
+  }
+  if (!restoringSearch) {
+    const url = searchUrl(location.href, reposInput.value, skillsInput.value);
+    if (url !== location.href) history.pushState(null, '', url);
   }
   const skills = parseSkills(skillsInput.value);
   resultsTitle.textContent = 'Results';
@@ -245,3 +264,5 @@ form.addEventListener('submit', async event => {
     exampleButton.disabled = false;
   }
 });
+
+restoreSearchFromUrl();
