@@ -378,5 +378,5 @@ These were found in the version from 24 December 2026 (commit 76aebf9).
 - [x] **T296** There is no sideways scroll at 320, 390, 768 and 1280 px
 - [x] **T297** The page is usable at 200% zoom
 - [x] **T298** All modules use the same version number, so none load twice _(Bug 12)_
-- [ ] **T299** The main repository and the demo site contain the same app code
-- [ ] **T300** The live demo loads with no console errors
+- [x] **T299** The main repository and the demo site contain the same app code
+- [x] **T300** The live demo loads with no console errors

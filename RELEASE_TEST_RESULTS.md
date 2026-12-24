@@ -13,6 +13,11 @@ The browser suite uses saved fixtures and mocked GitHub responses. It covers des
 
 ## Outstanding checks
 
-T111–T114, T116, T146, T175, T237 and T238 remain unchecked. These are security-focused checks and need an appropriately authorized reviewer. T299 and T300 require verification of the published release.
+T111–T114, T116, T146, T175, T237 and T238 remain unchecked. These are security-focused checks and need an appropriately authorized reviewer.
 
-The local suite does not establish that the release is fully verified.
+## Published verification
+
+- T299 passed. `node scripts/compare-demo.mjs` compared 18 app files across the main and demo repository branches. The demo build for `20c7804` completed.
+- T300 passed. `npm run test:live` loaded the deployed demo without browser console errors.
+
+The release is not fully verified while the nine outstanding checks remain open.
