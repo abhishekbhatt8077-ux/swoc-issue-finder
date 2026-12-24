@@ -1,10 +1,11 @@
+import { normalizeSkill } from './skills.js?v=4';
 import { requestGitHub } from './github.js?v=4';
 
 const languages = new Map(['JavaScript','TypeScript','Python','C','C++','C#','Java','Go','Rust',
   'Ruby','PHP','Swift','Kotlin','Dart','HTML','CSS','Scala','R','Shell','Elixir'].map(name => [name.toLowerCase(), name]));
 
 export function discoveryQueries(skills) {
-  return [...new Set(skills.map(s => s.trim().toLowerCase()).filter(Boolean))].map(skill => {
+  return [...new Set(skills.map(normalizeSkill).filter(Boolean))].map(skill => {
     const language = languages.get(skill);
     const keyword = skill.replace(/[^\p{L}\p{N} .+#-]/gu, ' ').trim();
     if (!language && !keyword) return null;
