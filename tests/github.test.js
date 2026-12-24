@@ -5,7 +5,7 @@ import { parseRepoUrls, fetchRepoIssues } from '../github.js';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/issues.json', import.meta.url)));
 test('parses and deduplicates repository URLs', () => {
   assert.deepEqual(parseRepoUrls('https://github.com/Example/demo.git\nhttps://github.com/example/demo/'), ['example/demo']);
-  for (const value of ['', 'not a URL', 'https://example.com/a/b', 'https://github.com/a/b/issues']) {
+  for (const value of ['', 'not a URL', 'https://example.com/a/b', 'https://github.com/a/b/pulls']) {
     assert.throws(() => parseRepoUrls(value));
   }
 });
@@ -42,4 +42,16 @@ test('returns no issues for an empty response', async () => {
   const fetcher = async url => ({ ok: true, headers: { get: () => null },
     json: async () => url.includes('/issues?') ? [] : { language: null } });
   assert.deepEqual(await fetchRepoIssues('example/demo', fetcher), []);
+});
+test('accepts common GitHub repository and issues URL forms', () => {
+  const urls = [
+    'github.com/Example/demo',
+    'www.github.com/Example/demo/issues',
+    'http://github.com/Example/demo/issues/123',
+    'https://www.github.com/Example/demo/issues/?q=is%3Aopen'
+  ];
+  for (const url of urls) assert.deepEqual(parseRepoUrls(url), ['Example/demo'], url);
+  for (const url of ['https://github.com/a/b/pull/1', 'https://github.com/a/b/issues/nope', 'https://github.com.evil.test/a/b']) {
+    assert.throws(() => parseRepoUrls(url), undefined, url);
+  }
 });

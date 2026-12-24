@@ -4,10 +4,15 @@ export function parseRepoUrls(input) {
   const repos = new Map();
   for (const line of lines) {
     let url;
-    try { url = new URL(line); } catch { throw new Error('Enter a valid GitHub repository URL on each line.'); }
+    const address = /^(?:www\.)?github\.com(?:\/|$)/i.test(line) ? 'https://' + line : line;
+    try { url = new URL(address); } catch { throw new Error('Enter a valid GitHub repository URL on each line.'); }
     const parts = url.pathname.replace(/\/$/, '').split('/').slice(1);
-    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.port ||
-        url.username || url.password || url.search || url.hash || parts.length !== 2) {
+    const githubHost = url.hostname === 'github.com' || url.hostname === 'www.github.com';
+    const repoPath = parts.length === 2;
+    const issuesPath = (parts.length === 3 || (parts.length === 4 && /^\d+$/.test(parts[3]))) && parts[2] === 'issues';
+    if (!['https:', 'http:'].includes(url.protocol) || !githubHost || url.port ||
+        url.username || url.password || (!repoPath && !issuesPath) ||
+        (repoPath && (url.search || url.hash))) {
       throw new Error('Use repository URLs like https://github.com/owner/repository.');
     }
     const [owner, rawRepo] = parts;
