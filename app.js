@@ -4,6 +4,7 @@ import { filterOptions, resultView } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
 import { loadPreferences, savePreferences } from './preferences.js';
+import { issueActivity } from './activity.js';
 import { runExample } from './example.js';
 import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js';
 const results = document.querySelector('#results');
@@ -107,7 +108,16 @@ function render(items) {
     detail.textContent = item.reason;
     const activity = document.createElement('small');
     activity.textContent = 'Last activity: ' + new Date(item.updated_at).toLocaleDateString();
-    card.append(detail, activity);
+    const { comments, inactive } = issueActivity(item);
+    const commentCount = document.createElement('small');
+    commentCount.textContent = comments + (comments === 1 ? ' comment' : ' comments');
+    card.append(detail, activity, document.createTextNode(' · '), commentCount);
+    if (inactive) {
+      const note = document.createElement('p');
+      note.className = 'inactive';
+      note.textContent = 'May be inactive';
+      card.append(note);
+    }
     results.append(card);
   }
 }

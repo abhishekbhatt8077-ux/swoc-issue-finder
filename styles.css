@@ -40,3 +40,4 @@ button.secondary{background:white;color:#17634f;border:1px solid #9aada4}
 button.secondary:hover{background:#e4eee8}
 .filters .checkbox{display:flex;align-items:center;gap:8px;flex-basis:100%;font-weight:500;min-width:0}
 .checkbox input{width:18px;height:18px;margin:0;accent-color:#17634f;flex:none}
+.inactive{color:#77500c;background:#fff1d5;border-radius:6px;display:table;padding:2px 8px;font-size:.85rem;margin:8px 0 0}
