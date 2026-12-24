@@ -2,6 +2,7 @@ import { samples } from './samples.js?v=4';
 import { parseSkills, rankIssues } from './ranking.js?v=4';
 import { filterOptions, resultView } from './filters.js?v=4';
 import { parseRepoUrls } from './github.js?v=4';
+import { resolveTheme, loadTheme, saveTheme } from './theme.js?v=4';
 import { searchUrl, readSearchUrl } from './search-url.js?v=4';
 import { loadSaved, persistSaved, toggleSaved } from './saved.js?v=4';
 import { SKILL_GROUPS, skillSelected, toggleSkill } from './skills.js?v=4';
@@ -11,6 +12,28 @@ import { loadPreferences, savePreferences } from './preferences.js?v=4';
 import { issueActivity, relativeActivity } from './activity.js?v=4';
 import { runExample } from './example.js?v=4';
 import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js?v=4';
+const themeToggle = document.querySelector('#theme-toggle');
+const systemToggle = document.querySelector('#theme-system');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let themePreference = loadTheme();
+function applyTheme() {
+  const theme = resolveTheme(themePreference, systemTheme.matches);
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  systemToggle.hidden = themePreference === 'system';
+}
+themeToggle.addEventListener('click', () => {
+  themePreference = resolveTheme(themePreference, systemTheme.matches) === 'dark' ? 'light' : 'dark';
+  saveTheme(themePreference);
+  applyTheme();
+});
+systemToggle.addEventListener('click', () => {
+  themePreference = 'system';
+  saveTheme(themePreference);
+  applyTheme();
+});
+systemTheme.addEventListener('change', applyTheme);
+applyTheme();
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
 const status = document.querySelector('#status');
