@@ -4,6 +4,7 @@ import { filterOptions, resultView } from './filters.js';
 import { parseRepoUrls } from './github.js';
 import { searchRepos } from './search.js';
 import { loadPreferences, savePreferences } from './preferences.js';
+import { runExample } from './example.js';
 import { PAGE_SIZE, resultPage, issueLinkAttributes } from './display.js';
 const results = document.querySelector('#results');
 const resultsTitle = document.querySelector('#results-title');
@@ -20,7 +21,8 @@ function showFailures(failures) {
   }
 }
 const form = document.querySelector('#finder');
-const submit = form.querySelector('button');
+const submit = form.querySelector('[type="submit"]');
+const exampleButton = document.querySelector('#try-example');
 const reposInput = document.querySelector('#repos');
 const skillsInput = document.querySelector('#skills');
 const preferences = loadPreferences();
@@ -31,6 +33,9 @@ function rememberInputs() {
 }
 reposInput.addEventListener('input', rememberInputs);
 skillsInput.addEventListener('input', rememberInputs);
+exampleButton.addEventListener('click', () => {
+  runExample(reposInput, skillsInput, () => form.requestSubmit());
+});
 const filters = document.querySelector('#filters');
 const labelFilter = document.querySelector('#label-filter');
 const languageFilter = document.querySelector('#language-filter');
@@ -125,6 +130,7 @@ form.addEventListener('submit', async event => {
   setItems([]);
   status.textContent = 'Searching GitHub for open issues…';
   submit.disabled = true;
+  exampleButton.disabled = true;
   try {
     const { issues, failures } = await searchRepos(repos);
     const ranked = rankIssues(issues, skills);
@@ -140,5 +146,6 @@ form.addEventListener('submit', async event => {
     if (error.resetAt) status.textContent += ' Limit resets at ' + new Date(error.resetAt).toLocaleString() + '.';
   } finally {
     submit.disabled = false;
+    exampleButton.disabled = false;
   }
 });
